@@ -1,0 +1,39 @@
+name: bank-transaction-system
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: bank-transaction-system-api
+    container_name: bank-api
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    ports:
+      - "${PORT:-4500}:${PORT:-4500}"
+
+    networks:
+      - postgres_network
+      - redis_network
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${PORT}/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  postgres_network:
+    external: true
+  redis_network:
+    external: true

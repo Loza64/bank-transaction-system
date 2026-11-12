@@ -1,0 +1,7 @@
+/.vscode
+/node_modules
+/*.env
+/build
+/coverage
+/src/generated
+*.log
